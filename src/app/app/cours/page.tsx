@@ -10,7 +10,7 @@ export default function CoursPage() {
     subjects.find((s) => s.id === id)?.name ?? id;
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">Cours</h1>
         <Link
@@ -24,11 +24,11 @@ export default function CoursPage() {
       {notes.length === 0 ? (
         <div className="rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-950">
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Aucun cours sauvegardé pour l’instant. Scanne ton premier cours !
+            Aucun cours sauvegardé pour l'instant. Scanne ton premier cours !
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {notes.map((n) => (
             <div
               key={n.id}
@@ -53,4 +53,3 @@ export default function CoursPage() {
     </div>
   );
 }
-
