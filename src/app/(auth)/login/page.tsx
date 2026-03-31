@@ -3,18 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [ok, setOk] = useState<string | null>(null);
 
   async function submit() {
     setLoading(true);
     setError(null);
-    setOk(null);
     try {
       const supabase = createSupabaseBrowserClient();
       const { error: e } = await supabase.auth.signInWithPassword({
@@ -22,75 +23,78 @@ export default function LoginPage() {
         password,
       });
       if (e) throw e;
-      setOk("Connecté. Tu peux aller sur l’app.");
+      router.push("/app");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur connexion.");
+      setError(e instanceof Error ? e.message : "Erreur de connexion.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-dvh bg-slate-50 px-4 py-10 text-slate-950 dark:bg-slate-900 dark:text-slate-50">
-      <div className="mx-auto flex max-w-md flex-col gap-4">
-        <div className="rounded-3xl bg-white p-6 shadow-sm dark:bg-slate-950">
-          <h1 className="text-xl font-semibold">Connexion</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Connecte-toi pour sauvegarder tes cours dans Supabase.
-          </p>
-          <label className="mt-4 block text-sm font-semibold">Email</label>
-          <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-2 h-11 w-full rounded-2xl border border-slate-200 bg-white px-3 text-sm shadow-sm dark:border-slate-800 dark:bg-slate-950"
-            type="email"
-            autoComplete="email"
-          />
-          <label className="mt-4 block text-sm font-semibold">Mot de passe</label>
-          <input
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-2 h-11 w-full rounded-2xl border border-slate-200 bg-white px-3 text-sm shadow-sm dark:border-slate-800 dark:bg-slate-950"
-            type="password"
-            autoComplete="current-password"
-          />
-          <button
-            type="button"
-            onClick={() => void submit()}
-            disabled={loading}
-            className="mt-5 inline-flex w-full items-center justify-center rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
-          >
-            {loading ? "Connexion..." : "Se connecter"}
-          </button>
+    <div className="min-h-dvh bg-background text-foreground flex items-center justify-center p-4">
+      <div className="w-full max-w-md flex flex-col gap-6">
+        
+        <Link href="/" className="font-serif text-3xl tracking-tight text-center mb-4">
+          Revis<span className="font-bold">IA</span>
+        </Link>
+        
+        <div className="rounded-3xl border border-border bg-card p-8 shadow-2xl flex flex-col gap-6">
+          <div className="text-center">
+             <h1 className="font-serif text-2xl font-light">Connexion</h1>
+             <p className="mt-2 text-xs uppercase tracking-widest text-muted-foreground font-semibold">
+               Retourner à l'essentiel
+             </p>
+          </div>
 
-          {error ? (
-            <p className="mt-3 rounded-2xl bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">
-              {error}
-            </p>
-          ) : null}
-          {ok ? (
-            <p className="mt-3 rounded-2xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200">
-              {ok}
-            </p>
-          ) : null}
+          <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="flex flex-col gap-4 mt-4">
+            <div>
+              <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2 block">Email</label>
+              <input
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm focus:border-foreground outline-none transition-colors"
+                type="email"
+                required
+              />
+            </div>
+            
+            <div>
+              <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2 block">Mot de passe</label>
+              <input
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm focus:border-foreground outline-none transition-colors"
+                type="password"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-4 flex w-full items-center justify-center rounded-2xl bg-foreground px-4 py-4 text-sm font-bold uppercase tracking-widest text-background hover:opacity-90 transition-opacity disabled:opacity-50"
+            >
+              {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Se Connecter"}
+            </button>
+            
+            {error && (
+              <p className="mt-2 text-center text-sm font-medium text-destructive">
+                {error}
+              </p>
+            )}
+          </form>
         </div>
 
-        <div className="rounded-3xl bg-white p-6 shadow-sm dark:bg-slate-950">
-          <Link
-            href="/app"
-            className="inline-flex w-full items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-50 dark:hover:bg-slate-900"
-          >
-            Aller à l’app
-          </Link>
+        <div className="text-center">
           <Link
             href="/signup"
-            className="mt-3 block text-center text-sm font-semibold text-indigo-600 dark:text-indigo-400"
+            className="text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors underline underline-offset-4"
           >
-            Créer un compte
+            Je n'ai pas encore de compte
           </Link>
         </div>
       </div>
     </div>
   );
 }
-
