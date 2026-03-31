@@ -8,7 +8,8 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
-  const [schoolLevel, setSchoolLevel] = useState("Terminale");
+  // La correction est ici : ajout de <string>
+  const [schoolLevel, setSchoolLevel] = useState<string>("Terminale");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
@@ -125,4 +126,3 @@ export default function SignupPage() {
     </div>
   );
 }
-
